@@ -50,4 +50,27 @@ RSpec.describe DiscountRule do
       end
     end
   end
+
+  describe DiscountRule::Percentage do
+    let(:minimum_quantity) { 3 }
+    let(:discount_percentage) { 2.0 / 3.0 }
+    subject(:discount_rule) { described_class.new(coffee.code, minimum_quantity, discount_percentage) }
+
+    context 'when quantity meets minimum threshold' do
+      it 'applies percentage discount' do
+        items = [coffee] * minimum_quantity
+        original_total = coffee.price * minimum_quantity
+        expected_total = original_total * discount_percentage
+        expect(discount_rule.apply(items)).to eq(expected_total.round(2))
+      end
+    end
+
+    context 'when quantity is below threshold' do
+      it 'does not apply discount' do
+        items = [coffee] * (minimum_quantity - 1)
+        expected_total = coffee.price * (minimum_quantity - 1)
+        expect(discount_rule.apply(items)).to eq(expected_total)
+      end
+    end
+  end
 end
