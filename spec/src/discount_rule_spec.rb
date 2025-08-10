@@ -28,4 +28,26 @@ RSpec.describe DiscountRule do
       end
     end
   end
+
+  describe DiscountRule::Bulk do
+    let(:minimum_quantity) { 3 }
+    let(:bulk_price) { 4.50 }
+    subject(:discount_rule) { described_class.new(strawberries.code, minimum_quantity, bulk_price) }
+
+    context 'when quantity meets minimum threshold' do
+      it 'applies bulk pricing to all items' do
+        items = [strawberries] * minimum_quantity
+        expected_total = bulk_price * minimum_quantity
+        expect(discount_rule.apply(items)).to eq(expected_total)
+      end
+    end
+
+    context 'when quantity is below threshold' do
+      it 'does not apply bulk pricing' do
+        items = [strawberries] * (minimum_quantity - 1)
+        expected_total = strawberries.price * (minimum_quantity - 1)
+        expect(discount_rule.apply(items)).to eq(expected_total)
+      end
+    end
+  end
 end
