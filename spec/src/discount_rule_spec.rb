@@ -1,0 +1,31 @@
+# frozen_string_literal: true
+
+require 'spec_helper'
+require_relative '../../src/discount_rule'
+require_relative '../../src/product'
+
+RSpec.describe DiscountRule do
+  let(:tea) { Product.new(code: 'GR1', name: 'Green Tea', price: 3.11) }
+  let(:strawberries) { Product.new(code: 'SR1', name: 'Strawberries', price: 5.0) }
+  let(:coffee) { Product.new(code: 'CF1', name: 'Coffee', price: 11.23) }
+
+  describe DiscountRule::BuyOneGetOneFree do
+    subject(:discount_rule) { described_class.new(tea.code) }
+
+    context 'when applying buy one get one free discount' do
+      it 'gives one free item for every two purchased' do
+        expect(discount_rule.apply([tea, tea])).to eq(tea.price)
+      end
+
+      it 'handles odd quantities correctly' do
+        expect(discount_rule.apply([tea, tea, tea])).to eq(tea.price * 2)
+      end
+
+      it 'scales for larger quantities' do
+        items = [tea] * 10
+        expected_discount = tea.price * 5
+        expect(discount_rule.apply(items)).to eq(expected_discount)
+      end
+    end
+  end
+end
