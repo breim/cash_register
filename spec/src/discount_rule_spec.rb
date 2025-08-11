@@ -9,8 +9,21 @@ RSpec.describe DiscountRule do
   let(:strawberries) { Product.new(code: 'SR1', name: 'Strawberries', price: 5.0) }
   let(:coffee) { Product.new(code: 'CF1', name: 'Coffee', price: 11.23) }
 
+  shared_examples 'discount_rule_shared_examples' do
+    it 'returns zero when no products are given' do
+      expect(discount_rule.apply([])).to eq(0)
+    end
+
+    it 'returns zero when products do not match' do
+      other_product = Product.new(code: 'OTHER', name: 'Other', price: 1.0)
+      expect(discount_rule.apply([other_product])).to eq(0)
+    end
+  end
+
   describe DiscountRule::BuyOneGetOneFree do
     subject(:discount_rule) { described_class.new(tea.code) }
+
+    include_examples 'discount_rule_shared_examples'
 
     context 'when applying buy one get one free discount' do
       it 'gives one free item for every two purchased' do
@@ -34,6 +47,8 @@ RSpec.describe DiscountRule do
     let(:bulk_price) { 4.50 }
     subject(:discount_rule) { described_class.new(strawberries.code, minimum_quantity, bulk_price) }
 
+    include_examples 'discount_rule_shared_examples'
+
     context 'when quantity meets minimum threshold' do
       it 'applies bulk pricing to all items' do
         items = [strawberries] * minimum_quantity
@@ -55,6 +70,8 @@ RSpec.describe DiscountRule do
     let(:minimum_quantity) { 3 }
     let(:discount_percentage) { 2.0 / 3.0 }
     subject(:discount_rule) { described_class.new(coffee.code, minimum_quantity, discount_percentage) }
+
+    include_examples 'discount_rule_shared_examples'
 
     context 'when quantity meets minimum threshold' do
       it 'applies percentage discount' do
